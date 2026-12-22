@@ -93,6 +93,21 @@ const KANJI = /[\u4e00-\u9fff]/;
   check("第1回（2026-11-18）の1問目が作ったときのまま（並べ替え・削除で過去の日の問題を変えない）", `${P0.kind}:${P0.v}` === PIN, `${P0.kind}:${P0.v}`);
 }
 
+{
+  // 2026-12-25 から：前の日々の種類を避ける（毎日遊ぶ人が「昨日もやった」と感じない）。それより前の日は変えない
+  const kd = (d) => G.dailyTags(d).map((t) => t.split("|")[0]), kh = (d) => G.hardTags(d).map((t) => t.split("|")[0]);
+  const past = { "2026-11-18": ["e_dekiru,e_oyobi,n_itadaku,n_saranaru,h_aru_j", "h_wake,h_mono_j,h_uchi_j"], "2026-12-10": ["e_teiku,e_toki,n_toki,n_matawa,h_aru_j", "h_uchi_j,h_kitaru,h_gochisou"], "2026-12-24": ["e_toki,e_teiku,n_kudasaru,n_tokoro,h_aru_j", "h_wake,h_uchi,h_sudeni"] };
+  const moved = Object.keys(past).filter((d) => kd(d).join() !== past[d][0] || kh(d).join() !== past[d][1]);
+  check("2026-12-25 より前の今日の5問・上級は、直す前と同じ（過去の日の問題を変えない）", moved.length === 0, moved.join(","));
+  const bad = [], d0 = Date.parse("2026-12-25"), L = [6, 8, 9]; // 避ける日数（やさしい4日・ふつう6日・むずかしい7日。上級は前の2日）
+  for (let i = 0; i < 365 * 3; i++) {
+    const d = new Date(d0 + i * 864e5).toISOString().slice(0, 10), dk = kd(d), hk = kh(d), p = (j) => new Date(d0 + (i - j) * 864e5).toISOString().slice(0, 10);
+    for (const [lv, n, idx] of [[0, 4, [0, 1]], [1, 6, [2, 3]], [2, 7, [4]]]) for (let j = 1; j <= n; j++) if (idx.some((x) => kd(p(j)).includes(dk[x]))) bad.push(`${d} lv${lv} が ${j}日前と重なる`);
+    for (let j = 1; j <= 2; j++) if (hk.some((k) => kh(p(j)).includes(k))) bad.push(`${d} 上級が ${j}日前と重なる`);
+  }
+  check("2026-12-25 から3年分：今日の5問は前の日々（やさしい4日・ふつう6日・むずかしい7日）の種類を避け、上級は前の2日の上級を避ける", bad.length === 0, bad.slice(0, 4).join(","));
+}
+
 // ---- 2. ファイルの中身 ----
 const html = readFileSync(path.join(root, "index.html"), "utf8"), gen = readFileSync(path.join(root, "data.js"), "utf8"), readme = readFileSync(path.join(root, "README.md"), "utf8");
 // ひな形の写し（<!-- 名前:begin〜end -->）はゲームの言葉ではないので外し、Core.kofi・Core.KOFI は写す前の形にもどして見る（shared-workflows の sync-template が足した）
