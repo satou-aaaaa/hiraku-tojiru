@@ -37,6 +37,7 @@
   };
 
   // [id, 難しさ, 答え, もう一つの書き方, 決まり, 文（＿ が空いたところ）, ヒント1]
+  const NEW_FROM = "2026-12-26"; // この日の問題から、足した種類（8つ目の値が NEW_FROM のもの）が出る。それより前の日は変えない
   const D = [
     ["e_teiku", 0, "ていく", "て行く", "hojo", ["人口が少しずつ増え＿。", "新しい仕事に慣れ＿。", "町の様子が変わっ＿。"], "「行く」の本来の意味（場所を移る）ではありません。"],
     ["e_iku", 0, "行く", "いく", "jissitsu", ["駅前の街へ＿。", "バスで市役所へ＿。", "歩いて図書館へ＿。"], "ここは本当に場所を移る動作です。"],
@@ -76,6 +77,29 @@
     ["h_aru_j", 2, "有る", "ある", "jissitsu", ["財産が＿か無いかを調べる。", "資格が＿者と無い者に分ける。", "貯金が＿か無いかを書く。"], "「有無」の対照を強めています。"],
     ["h_mono_j", 2, "物", "もの", "jissitsu", ["所持する＿を調べる。", "持ち込む＿を確かめる。", "忘れた＿を取りに戻る。"], "具体的に特定できる品物です。"],
     ["h_mono", 2, "もの", "物", "keishiki", ["この規則は、来月から適用する＿とする。", "前項の規定は、次の場合に準用する＿とする。", "申請は、書面で行う＿とする。"], "品物を指していません。"],
+    // 2026-12-26 の問題から出る種類（8つ目の値）。読んだ資料：建議 Ⅰ-1 の解説（仮名で書く語・漢字で書く語）
+    ["e_tadashi", 0, "ただし", "但し", "kana_go", ["＿、雨の日は中止する。", "＿、定員になり次第締め切る。", "＿、届出は不要とする。"], "前の文に条件をつける接続詞です。", NEW_FROM],
+    ["e_katsu", 0, "かつ", "且つ", "kana_go", ["安全＿確実に行う。", "迅速＿正確に報告する。", "公平＿公正に扱う。"], "「そのうえ」とつなぐ接続詞です。", NEW_FROM],
+    ["e_shitagatte", 0, "したがって", "従って", "kana_go", ["＿、申請が必要である。", "＿、期限までに提出する。", "＿、利用料はかからない。"], "文頭で「そのため」とつなぐ接続詞です（「規則に従う」の動詞とはちがいます）。", NEW_FROM],
+    ["e_takusan", 0, "たくさん", "沢山", "kana_go", ["＿の人が集まった。", "会場に＿の資料を置く。", "＿の意見が寄せられた。"], "数が多いことを表す副詞です。", NEW_FROM],
+    ["e_chodo", 0, "ちょうど", "丁度", "kana_go", ["＿10時に始める。", "＿半分に分ける。", "＿よい大きさだ。"], "「きっかり」という意味の副詞です。", NEW_FROM],
+    ["e_iroiro", 0, "いろいろ", "色々", "kana_go", ["＿な方法がある。", "＿な意見が出た。", "＿な書類を集める。"], "「さまざま」という意味の副詞です。", NEW_FROM],
+    ["e_tekuru", 0, "てくる", "て来る", "hojo", ["だんだん暖かくなっ＿。", "相談が増え＿。", "町に活気が出＿。"], "「来る」の本来の意味（こちらへ移る）ではありません。", NEW_FROM],
+    ["e_temiru", 0, "てみる", "て見る", "hojo", ["まず使っ＿。", "一度試し＿。", "実際に書い＿。"], "「見る」の本来の意味（目で見る）ではありません。", NEW_FROM],
+    ["e_tehoshii", 0, "てほしい", "て欲しい", "hojo", ["早めに連絡し＿。", "必ず確認し＿。", "静かに待っ＿。"], "「望む」という補助的な使い方です。", NEW_FROM],
+    ["e_tame", 0, "ため", "為", "keishiki", ["確認する＿に電話する。", "安全の＿、柵を設ける。", "予約が多い＿、早めに閉める。"], "目的や理由を表す形式名詞です。", NEW_FROM],
+    ["e_you", 0, "よう", "様", "keishiki", ["次の＿に書いてください。", "前回と同じ＿に進める。", "誤りがない＿確認する。"], "「〜のように」という使い方です。", NEW_FROM],
+    ["e_sasuga", 0, "さすが", "流石", "ateji", ["＿に早い対応だった。", "＿は専門家だと思った。", "＿の出来栄えだった。"], "当て字として扱われる語です。", NEW_FROM],
+    ["e_fudan", 0, "ふだん", "普段", "ateji", ["＿から備えておく。", "＿の生活を見直す。", "＿は窓口が空いている。"], "当て字として扱われる語です。", NEW_FROM],
+    ["e_iru", 0, "いる", "居る", "doushi", ["窓口に職員が＿。", "会場に多くの人が＿。", "受付に係の人が＿。"], "「そこに存在する」という使い方です。", NEW_FROM],
+    ["e_okashi", 0, "お菓子", "御菓子", "settou", ["子どもに＿を配る。", "会場で＿を用意する。", "＿の持ち込みはできない。"], "「お」を付けた語です。", NEW_FROM],
+    ["n_ikanaru", 1, "いかなる", "如何なる", "kana_go", ["＿場合でも守る。", "＿理由があっても認めない。", "＿事情があるか確かめる。"], "名詞を修飾する言葉（連体詞）です。", NEW_FROM],
+    ["n_oomune", 1, "おおむね", "概ね", "kana_go", ["工事は＿終わった。", "＿10人が参加した。", "＿予定どおり進んでいる。"], "「だいたい」という意味の副詞です。", NEW_FROM],
+    ["n_saru", 1, "去る", "さる", "kanji_go", ["＿3月に退職した。", "＿10日に会議を開いた。", "＿5月に完成した。"], "過ぎた日付の前に付く言葉（連体詞）です。", NEW_FROM],
+    ["n_waga", 1, "我が", "わが", "kanji_go", ["＿国の制度を調べる。", "＿市の人口の推移", "＿社の取組を知らせる。"], "「自分の」という意味の連体詞です。", NEW_FROM],
+    ["e_kuru", 0, "来る", "くる", "jissitsu", ["遠くから客が＿。", "東から風が＿。", "電車が駅に＿。"], "本当にこちらへ移ってくる動作です。", NEW_FROM],
+    ["e_oodori", 0, "大通り", "おおどおり", "jissitsu", ["駅前の＿を歩く。", "＿に面した店を探す。", "＿を渡って右へ進む。"], "道そのものを指しています。", NEW_FROM],
+    ["n_tomoni", 1, "共に", "ともに", "jissitsu", ["家族と＿暮らす。", "仲間と＿働く。", "友人と＿出かける。"], "「一緒に」という意味です。", NEW_FROM],
   ];
 
   // part:ri:begin（shared-workflows の template/parts/data/ri.js の写し。ここでは直さない。node scripts/sync-template.mjs で写す）
@@ -95,7 +119,7 @@
       return { type: "act", q, opts: shuffle(R, [ans, alt]), ans, rev: false, full: pre + ans + post, v: `${si}` };
     };
   }
-  const KINDS = D.map(([id, lv, ans, alt, grp, sents, look]) => ({ id, lv, ans, alt, grp, col: "bun", sents, name: `${ans}（${alt}ではなく）`, look, key: GROUPS[grp].name + "（" + GROUPS[grp].sub + "）", why: `公用文では「${ans}」と書きます。${look}`, src: ["kb"], make: lvl(ans, alt, sents) }));
+  const KINDS = D.map(([id, lv, ans, alt, grp, sents, look, since]) => ({ id, since, lv, ans, alt, grp, col: "bun", sents, name: `${ans}（${alt}ではなく）`, look, key: GROUPS[grp].name + "（" + GROUPS[grp].sub + "）", why: `公用文では「${ans}」と書きます。${look}`, src: ["kb"], make: lvl(ans, alt, sents) }));
   const BY = Object.fromEntries(KINDS.map((k) => [k.id, k]));
   const kindsOf = (lv) => KINDS.filter((k) => k.lv === lv).map((k) => k.id);
   const GRP_OF = Object.fromEntries(KINDS.map((k) => [k.id, k.grp]));
@@ -119,8 +143,9 @@
   // 2026-12-25 から：今日の5問・上級は、前の日々に出た種類を避ける（毎日遊ぶ人が「昨日もやった」と感じない。前の日々は書き換えない）
   const FRESH_FROM = "2026-12-25", DAY = 864e5, KEEP = [4, 6, 7]; // KEEP[lv]＝今日の問題で避ける前の日数（種類数÷1日の数から決めた）
   const dnum = (d) => Math.floor(Date.parse(d + "T00:00:00Z") / DAY), dstr = (n) => new Date(n * DAY).toISOString().slice(0, 10);
+  const poolOf = (lv, ds) => KINDS.filter((k) => k.lv === lv && (!k.since || ds >= k.since)).map((k) => k.id); // その日に出せる種類
   function oldKinds(date) {
-    const R = rng(seedOf("day:" + date)), e = pickN(R, kindsOf(0), 2), n = pickN(R, kindsOf(1), 2), h = pickN(R, kindsOf(2), 1);
+    const R = rng(seedOf("day:" + date)), e = pickN(R, poolOf(0, date), 2), n = pickN(R, poolOf(1, date), 2), h = pickN(R, kindsOf(2), 1);
     const dh = h[0], R2 = rng(seedOf("hard:" + date)), hh = pickN(R2, kindsOf(2).filter((x) => x !== dh), 3);
     return { e, n, h, hh };
   }
@@ -137,7 +162,7 @@
       const ds = dstr(x); if (PLAN.has(ds)) continue;
       const back = (key, k) => { const s = new Set(); for (let i = 1; i <= k; i++) { const p = PLAN.get(dstr(x - i)) || oldKinds(dstr(x - i)); (key === "hh" ? p.hh : [...p.e, ...p.n, ...p.h]).forEach((id) => s.add(id)); } return s; };
       const R = rng(seedOf("day:" + ds));
-      const e = pickFresh(R, kindsOf(0), 2, back("d", KEEP[0])), n = pickFresh(R, kindsOf(1), 2, back("d", KEEP[1])), h = pickFresh(R, kindsOf(2), 1, back("d", KEEP[2]));
+      const nw = ds >= NEW_FROM, e = pickFresh(R, poolOf(0, ds), 2, back("d", nw ? 7 : KEEP[0])), n = pickFresh(R, poolOf(1, ds), 2, back("d", KEEP[1])), h = pickFresh(R, kindsOf(2), 1, back("d", KEEP[2]));
       const avoidH = back("hh", 2); avoidH.add(h[0]);
       PLAN.set(ds, { e, n, h, hh: pickFresh(rng(seedOf("hard:" + ds)), kindsOf(2), 3, avoidH) });
     }
