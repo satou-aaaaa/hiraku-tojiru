@@ -1,4 +1,4 @@
-// ひらく？とじる？の検査。問題の作り方（38種類×3000問：選び肢は漢字と仮名の2つ・答えと2段目が表どおり・問いに答えが出ない・出典がある）・
+// ひらく？とじる？の検査。問題の作り方（60種類×3000問：選び肢は漢字と仮名の2つ・答えと2段目が表どおり・問いに答えが出ない・出典がある）・
 // 今日の5問と上級の組み方（3年分）・とことんの並び（何百回作って1回の中で重ならない）・通しで遊ぶ・まちがい・ヒント・続きから・
 // 上級・練習・とことん・ことば帳・実績・カレンダー・あとから・文字の大きさ・言い方（公式の情報の代わりにしない）・スマホ幅・PWA・引き継ぎ・見やすさを確かめる。
 // 使い方: node qa/run.mjs   失敗があれば終了コード 1。結果は qa-report/report.md。
@@ -24,6 +24,11 @@ const PIN = "e_dekiru:0"; // 第1回の1問目（変わったら過去の日の�
 // 出典：文化審議会建議「公用文作成の考え方」（令和4年1月7日）Ⅰ-1 漢字の使い方・解説 https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93651301_01.pdf （2026-11-17 に読んだ）
 // 種類 → [答え, もう一つの書き方, 決まり]
 const TB = {
+  e_tadashi: ["ただし", "但し", "kana_go"], e_katsu: ["かつ", "且つ", "kana_go"], e_shitagatte: ["したがって", "従って", "kana_go"], e_takusan: ["たくさん", "沢山", "kana_go"], e_chodo: ["ちょうど", "丁度", "kana_go"],
+  e_iroiro: ["いろいろ", "色々", "kana_go"], e_tekuru: ["てくる", "て来る", "hojo"], e_temiru: ["てみる", "て見る", "hojo"], e_tehoshii: ["てほしい", "て欲しい", "hojo"], e_tame: ["ため", "為", "keishiki"],
+  e_you: ["よう", "様", "keishiki"], e_sasuga: ["さすが", "流石", "ateji"], e_fudan: ["ふだん", "普段", "ateji"], e_iru: ["いる", "居る", "doushi"], e_okashi: ["お菓子", "御菓子", "settou"],
+  n_ikanaru: ["いかなる", "如何なる", "kana_go"], n_oomune: ["おおむね", "概ね", "kana_go"], n_saru: ["去る", "さる", "kanji_go"], n_waga: ["我が", "わが", "kanji_go"],
+  e_kuru: ["来る", "くる", "jissitsu"], e_oodori: ["大通り", "おおどおり", "jissitsu"], n_tomoni: ["共に", "ともに", "jissitsu"],
   e_teiku: ["ていく", "て行く", "hojo"], e_iku: ["行く", "いく", "jissitsu"], e_koto: ["こと", "事", "keishiki"], e_toki: ["とき", "時", "keishiki"], e_oyobi: ["及び", "および", "kanji_go"],
   e_shikashi: ["しかし", "然し", "kana_go"], e_dekiru: ["できる", "出来る", "doushi"], e_aru: ["ある", "有る", "doushi"], e_tabako: ["たばこ", "煙草", "ateji"], e_onegai: ["お願い", "御願い", "settou"],
   n_tekudasaru: ["てくださる", "て下さる", "hojo"], n_kudasaru: ["下さる", "くださる", "jissitsu"], n_teitadaku: ["ていただく", "て頂く", "hojo"], n_itadaku: ["頂く", "いただく", "jissitsu"], n_tokoro: ["所", "ところ", "jissitsu"],
@@ -62,7 +67,7 @@ const KANJI = /[\u4e00-\u9fff]/;
   check(`問題：${G.KINDS.length}種類×${N}問で、選び肢は漢字と仮名の2つ・答えと2段目が表どおり・問いに答えが出ない・出典がある`, Object.keys(bad).length === 0, JSON.stringify(bad));
   const total = Object.values(seen).reduce((a, s) => a + s.size, 0), few = G.KINDS.filter((k) => seen[k.id].size < k.sents.length).map((k) => `${k.id}:${seen[k.id].size}`);
   check("問題の数：全部で60通り以上・どの種類も文の数だけの通りがある（好きなだけ遊んでも同じ問題が続かない。game-dev.md F6）", total >= 60 && few.length === 0, `${total}通り ${few.join(",")}`);
-  check("問題：種類は38（やさしい10・ふつう14・むずかしい14）", G.KINDS.length === 38 && [0, 1, 2].map((l) => G.kindsOf(l).length).join() === "10,14,14");
+  check("問題：種類は60（やさしい27・ふつう19・むずかしい14）", G.KINDS.length === 60 && [0, 1, 2].map((l) => G.kindsOf(l).length).join() === "27,19,14");
   check("答えの表と data.js の種類が同じ", Object.keys(TB).sort().join() === G.KINDS.map((k) => k.id).sort().join());
   // 同じ語で、漢字の場合と仮名の場合の両方を出す（形だけで覚えず、使い方で見分ける）
   const pair = (a, b) => G.BY[a] && G.BY[b] && G.BY[a].ans === G.BY[b].alt && G.BY[a].alt === G.BY[b].ans;
@@ -102,10 +107,23 @@ const KANJI = /[\u4e00-\u9fff]/;
   const bad = [], d0 = Date.parse("2026-12-25"), L = [6, 8, 9]; // 避ける日数（やさしい4日・ふつう6日・むずかしい7日。上級は前の2日）
   for (let i = 0; i < 365 * 3; i++) {
     const d = new Date(d0 + i * 864e5).toISOString().slice(0, 10), dk = kd(d), hk = kh(d), p = (j) => new Date(d0 + (i - j) * 864e5).toISOString().slice(0, 10);
-    for (const [lv, n, idx] of [[0, 4, [0, 1]], [1, 6, [2, 3]], [2, 7, [4]]]) for (let j = 1; j <= n; j++) if (idx.some((x) => kd(p(j)).includes(dk[x]))) bad.push(`${d} lv${lv} が ${j}日前と重なる`);
+    for (const [lv, n, idx] of [[0, d >= "2026-12-26" ? 7 : 4, [0, 1]], [1, 6, [2, 3]], [2, 7, [4]]]) for (let j = 1; j <= n; j++) if (idx.some((x) => kd(p(j)).includes(dk[x]))) bad.push(`${d} lv${lv} が ${j}日前と重なる`);
     for (let j = 1; j <= 2; j++) if (hk.some((k) => kh(p(j)).includes(k))) bad.push(`${d} 上級が ${j}日前と重なる`);
   }
-  check("2026-12-25 から3年分：今日の5問は前の日々（やさしい4日・ふつう6日・むずかしい7日）の種類を避け、上級は前の2日の上級を避ける", bad.length === 0, bad.slice(0, 4).join(","));
+  check("2026-12-25 から3年分：今日の5問は前の日々（やさしい4日（12/26 からは7日）・ふつう6日・むずかしい7日）の種類を避け、上級は前の2日の上級を避ける", bad.length === 0, bad.slice(0, 4).join(","));
+}
+
+{
+  // 2026-12-26 から：やさしい種類を10→27に足した（建議 Ⅰ-1 の解説にある語）。足した種類はそれより前の日・12/25 には出ない
+  const added = G.KINDS.filter((k) => k.since), old = new Set(G.KINDS.filter((k) => !k.since).map((k) => k.id)), early = [];
+  check("足した種類は22（やさしい17・ふつう5）で、すべて 2026-12-26 から", added.length === 22 && added.every((k) => k.since === "2026-12-26") && added.filter((k) => k.lv === 0).length === 17, added.length);
+  for (let i = 0; i < 400; i++) {
+    const d = new Date(Date.parse("2026-11-18") + i * 864e5).toISOString().slice(0, 10), ks = [...G.dailyTags(d), ...G.hardTags(d)].map((t) => t.split("|")[0]);
+    if (d < "2026-12-26" && ks.some((k) => !old.has(k))) early.push(d);
+  }
+  check("2026-12-25 までの日に、足した種類が出ない（過去の日の問題を変えない）", early.length === 0, early.slice(0, 3).join(","));
+  const w = new Set(); for (let i = 0; i < 60; i++) { const d = new Date(Date.parse("2026-12-26") + i * 864e5).toISOString().slice(0, 10); G.dailyTags(d).slice(0, 2).forEach((t) => w.add(t.split("|")[0])); }
+  check("2026-12-26 からの60日で、やさしい種類は22以上が出る（27種類のうち。同じ種類ばかりにならない）", w.size >= 22, w.size);
 }
 
 // ---- 2. ファイルの中身 ----
@@ -554,7 +572,7 @@ try {
   await q.close(); }
 { const q = await newPage(); await closeHow(q);
   await q.evaluate(() => { localStorage.setItem("hrk-v1", JSON.stringify({ v: 1, tut: true, days: {}, hdays: {}, adays: {}, dex: { constructor: 1, toString: 2, h_wake: 1 }, runs: {}, kofi: {}, ach: {}, ebest: 0 })); }); await q.reload(); await q.waitForTimeout(150);
-  check("記録に constructor などの鍵が入っても、ことば帳と実績の種類に数えない（CodeRabbit funka-level#1）", (await q.textContent("#go-dex")).includes("1/38") && await q.evaluate(() => __nm.tally(__nm.load()).kinds) === 1, await q.textContent("#go-dex"));
+  check("記録に constructor などの鍵が入っても、ことば帳と実績の種類に数えない（CodeRabbit funka-level#1）", (await q.textContent("#go-dex")).includes("1/60") && await q.evaluate(() => __nm.tally(__nm.load()).kinds) === 1, await q.textContent("#go-dex"));
   await q.close(); }
 { const bad = G.KINDS.filter((k) => { for (let i = 0; i < 200; i++) { const P = G.make(`${k.id}|g${i}`); if (!G.GROUPS[P.grp] || !G.groupsOf(P.grp).includes(P.grp) || G.groupsOf(P.grp).length < 2) return true; } return false; }).map((k) => k.id), used = new Set(G.KINDS.map((k) => k.grp));
   check("2段目の答え：どの種類の問題も8つのどれかで、8つとも使う", bad.length === 0 && used.size === 8 && Object.keys(G.GROUPS).length === 8, bad.join(",")); }
